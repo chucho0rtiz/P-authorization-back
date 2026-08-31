@@ -1,0 +1,35 @@
+{
+  "name": "authorization-lambda",
+  "version": "1.0.0",
+  "description": "Authorization Lambda con JWT para validación de usuarios, roles y permisos",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test:local": "node tests/local_test.js"
+  },
+  "keywords": [
+    "aws",
+    "lambda",
+    "jwt",
+    "authorization",
+    "postgresql"
+  ],
+  "author": "Usuario",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.3"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20.11.0",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.4.0"
+  }
+}

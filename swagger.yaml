@@ -1,0 +1,195 @@
+openapi: 3.0.1
+info:
+  title: Authorization Service API
+  version: 1.0.0
+  description: API de autorización local con JWT para validación de usuarios, roles y permisos
+servers:
+  - url: http://localhost:3001
+    description: Servidor de desarrollo local
+paths:
+  /auth/login:
+    post:
+      summary: Iniciar sesión y obtener JWT
+      operationId: login
+      tags:
+        - Autenticación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - user
+                - password
+              properties:
+                user:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login exitoso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      fullName:
+                        type: string
+                      username:
+                        type: string
+                      role:
+                        type: string
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                  expiresIn:
+                    type: string
+                    example: "1h"
+        '400':
+          description: Faltan campos requeridos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Faltan campos requeridos: user y password"
+        '401':
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Credenciales inválidas: usuario o contraseña incorrectos"
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Error interno del servidor"
+                  details:
+                    type: string
+  /auth/verify:
+    get:
+      summary: Verificar token y obtener datos de usuario
+      operationId: verifyToken
+      tags:
+        - Autenticación
+      parameters:
+        - name: Authorization
+          in: header
+          required: false
+          description: "Token Bearer (ej: Bearer eyJhbGciOiJIUzI1NiIs...)"
+          schema:
+            type: string
+        - name: Cookie
+          in: header
+          required: false
+          description: "Cookie de sesión (ej: auth_token=token)"
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Token válido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: Token recibido (vacío en respuesta)
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      fullName:
+                        type: string
+                      username:
+                        type: string
+                      role:
+                        type: string
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                  expiresIn:
+                    type: string
+                    example: "1h"
+        '401':
+          description: Token inválido o expirado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Token inválido o expirado"
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Error interno del servidor"
+                  details:
+                    type: string
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        username:
+          type: string
+        role:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+    AuthResult:
+      type: object
+      required:
+        - user
+        - expiresIn
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        expiresIn:
+          type: string
+          example: "1h"
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+          description: Detalle del error (opcional)

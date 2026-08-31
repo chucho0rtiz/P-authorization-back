@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.serverless/
+.env
+.env.local
+!.env.example
+*.log

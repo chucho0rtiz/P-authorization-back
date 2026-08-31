@@ -1,0 +1,39 @@
+service: authorization-lambda
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 256
+  timeout: 30
+  httpApi:
+    cors: true
+  environment:
+    DB_HOST: ${env:DB_HOST}
+    DB_PORT: ${env:DB_PORT}
+    DB_NAME: ${env:DB_NAME}
+    DB_USER: ${env:DB_USER}
+    DB_PASSWORD: ${env:DB_PASSWORD}
+    DB_SSL_MODE: ${env:DB_SSL_MODE}
+    JWT_SECRET: ${env:JWT_SECRET}
+    JWT_EXPIRES_IN: ${env:JWT_EXPIRES_IN}
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - logs:CreateLogGroup
+        - logs:CreateLogStream
+        - logs:PutLogEvents
+      Resource: arn:aws:logs:*:*:*
+
+functions:
+  auth:
+    handler: dist/index.handler
+    events:
+      # httpApi porque el handler necesita el payload v2 de API Gateway
+      - httpApi:
+          path: /auth/login
+          method: post
+      - httpApi:
+          path: /auth/verify
+          method: get
